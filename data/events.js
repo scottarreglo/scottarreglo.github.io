@@ -2,9 +2,24 @@
    EVENTS — every gig with photos. Photos live in
    assets/events/<slug>-NN.webp  (+ -t.webp thumbs)
    and are numbered 01..photos, so you only set the count.
+
+   Got clips too? Number them in the same run and list those
+   numbers in `videos`, e.g. videos: [4, 6]. Each clip needs
+   <slug>-04.mp4 plus the usual .webp / -t.webp as its cover.
    ============================================================ */
 
 const EVENTS = [
+  {
+    slug: "lany-soft-world-tour-cebu",
+    date: "2026-11-06",
+    title: "LANY — soft world tour",
+    venue: "SM Seaside Arena", city: "Cebu, Philippines",
+    role: "Live Audio", type: "audio",
+    gear: "L-Acoustics",
+    note: "Sold-out Cebu stop, with a big rig in the air and the whole arena lit up by phone lights",
+    photos: 10,
+    videos: [4, 6, 7]
+  },
   {
     slug: "sm-seaside-arena-inuguartion",
     date: "2026-07-10",

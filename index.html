@@ -27,6 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/nav.css">
 
 <style>
 :root{
@@ -96,27 +97,7 @@ a{color:inherit;text-decoration:none}
 .rv{opacity:0;transform:translateY(28px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}
 .rv.in{opacity:1;transform:none}
 
-/* ---------- nav ---------- */
-.nav{
-  position:fixed;inset:0 0 auto 0;z-index:100;
-  display:flex;align-items:center;justify-content:space-between;
-  gap:1rem;padding:1.1rem var(--pad);
-  transition:background .4s,backdrop-filter .4s,padding .4s,border-color .4s;
-  border-bottom:1px solid transparent;
-}
-.nav.stuck{
-  background:rgba(11,11,12,.72);backdrop-filter:blur(16px);
-  border-bottom-color:var(--line);padding-block:.75rem;
-}
-.brand{font-family:var(--display);font-weight:700;font-size:1.06rem;letter-spacing:-.02em}
-.brand span{color:var(--accent)}
-.nav__links{display:flex;gap:2rem;font-size:.9rem;font-weight:500}
-.nav__links a{color:rgba(255,255,255,.82);transition:color .25s}
-.nav__links a:hover{color:var(--accent)}
-.nav__cta{font-size:.85rem;padding:.55rem .55rem .55rem 1.05rem}
-.nav__cta .btn__ico{width:24px;height:24px;font-size:.75rem}
-.burger{display:none;background:none;border:0;color:#fff;padding:.4rem;cursor:pointer}
-.burger svg{width:26px;height:26px}
+/* The menu bar is in assets/css/nav.css, shared with the Softwares page. */
 
 /* ---------- hero ---------- */
 .hero{
@@ -288,6 +269,12 @@ a{color:inherit;text-decoration:none}
   font-family:var(--display);font-weight:700;font-size:clamp(.9rem,1.6vw,1.15rem);color:#fff;
   transition:background .4s;
 }
+.shot__play{
+  position:absolute;left:.5rem;bottom:.5rem;width:28px;height:28px;border-radius:50%;
+  display:grid;place-items:center;background:rgba(11,11,12,.72);pointer-events:none;
+}
+.shot__play svg{width:14px;height:14px;fill:#fff}
+.shot--more .shot__play{display:none}
 .shot--more:hover::after{background:rgba(11,11,12,.5)}
 
 /* ---------- lightbox ---------- */
@@ -412,14 +399,6 @@ body.lb-open{overflow:hidden}
   .stats{grid-template-columns:repeat(2,1fr);gap:1.6rem}
 }
 @media(max-width:860px){
-  .nav__links{display:none}
-  .burger{display:block}
-  .nav__links.open{
-    display:flex;flex-direction:column;gap:1.1rem;
-    position:absolute;top:100%;left:0;right:0;
-    background:rgba(11,11,12,.96);backdrop-filter:blur(18px);
-    padding:1.4rem var(--pad) 1.8rem;border-bottom:1px solid var(--line);
-  }
   /* --- mobile hero ---
      photo stays centred and fills the frame (inherits left:50%/translateX from base);
      the copy is pushed below the face and spans the full width on a scrim. */
@@ -499,8 +478,9 @@ body.lb-open{overflow:hidden}
     <a href="#gigs">Gig Log</a>
     <a href="#certs">Certs</a>
     <a href="#drums">Drums</a>
+    <a href="softwares/">Softwares</a>
   </nav>
-  <div style="display:flex;align-items:center;gap:.5rem">
+  <div class="nav__end">
     <a href="#contact" class="btn nav__cta">Get in touch <span class="btn__ico">↗</span></a>
     <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
@@ -606,6 +586,7 @@ body.lb-open{overflow:hidden}
   <div class="lb__stage">
     <button class="lb__nav lb__nav--prev" id="lbPrev" aria-label="Previous">‹</button>
     <img class="lb__img" id="lbImg" alt="">
+    <video class="lb__img" id="lbVid" controls loop muted playsinline style="display:none"></video>
     <button class="lb__nav lb__nav--next" id="lbNext" aria-label="Next">›</button>
   </div>
   <div class="lb__film" id="lbFilm"></div>
@@ -650,6 +631,7 @@ body.lb-open{overflow:hidden}
       <div class="foot__links">
         <a href="tel:+639753743230">+63 975 374 3230</a>
         <a href="https://www.facebook.com/profile.php?id=61591630961020" target="_blank" rel="noopener">Facebook</a>
+        <a href="softwares/">Softwares</a>
         <a href="https://www.threads.com/@___skati_" target="_blank" rel="noopener">Threads</a>
       </div>
     </div>
@@ -660,6 +642,7 @@ body.lb-open{overflow:hidden}
   </div>
 </footer>
 
+<script src="assets/js/nav.js"></script>
 <script src="data/gigs.js"></script>
 <script src="data/events.js"></script>
 <script>
@@ -669,21 +652,6 @@ body.lb-open{overflow:hidden}
 
   /* ---- year ---- */
   $('#yr').textContent = new Date().getFullYear();
-
-  /* ---- sticky nav ---- */
-  var nav = $('#nav');
-  var onScroll = function(){ nav.classList.toggle('stuck', window.scrollY > 24) };
-  onScroll(); window.addEventListener('scroll', onScroll, {passive:true});
-
-  /* ---- mobile menu ---- */
-  var burger = $('#burger'), links = $('#navlinks');
-  burger.addEventListener('click', function(){
-    var open = links.classList.toggle('open');
-    burger.setAttribute('aria-expanded', open);
-  });
-  links.addEventListener('click', function(e){
-    if(e.target.tagName === 'A') { links.classList.remove('open'); burger.setAttribute('aria-expanded', false); }
-  });
 
   /* ---- hero parallax ---- */
   var photo = $('#heroPhoto');
@@ -737,16 +705,33 @@ body.lb-open{overflow:hidden}
     var n = i < 9 ? '0' + (i + 1) : '' + (i + 1);
     return 'assets/events/' + ev.slug + '-' + n + (thumb ? '-t' : '') + '.webp';
   };
+  var isVid = function(ev, i){ return !!ev.videos && ev.videos.indexOf(i + 1) > -1 };
 
   /* ---------- lightbox ---------- */
-  var lb = $('#lb'), lbImg = $('#lbImg'), lbTitle = $('#lbTitle'),
+  var lb = $('#lb'), lbImg = $('#lbImg'), lbVid = $('#lbVid'), lbTitle = $('#lbTitle'),
       lbCount = $('#lbCount'), lbFilm = $('#lbFilm');
   var cur = null, idx = 0;
 
+  var stopVid = function(){
+    if(!lbVid.getAttribute('src')) return;
+    lbVid.pause(); lbVid.removeAttribute('src'); lbVid.removeAttribute('poster'); lbVid.load();
+  };
   var paint = function(){
     if(!cur) return;
-    lbImg.src = photoSrc(cur, idx, false);
-    lbImg.alt = cur.title + ' — photo ' + (idx + 1);
+    var vid = isVid(cur, idx), still = photoSrc(cur, idx, false);
+    stopVid();
+    lbImg.style.display = vid ? 'none' : '';
+    lbVid.style.display = vid ? '' : 'none';
+    if(vid){
+      lbVid.poster = still;
+      lbVid.src = still.replace(/\.webp$/, '.mp4');
+      lbVid.setAttribute('aria-label', cur.title + ' — video ' + (idx + 1));
+      lbVid.muted = true;            /* starts silent; sound is on the controls */
+      var pl = lbVid.play(); if(pl && pl.catch) pl.catch(function(){});
+    } else {
+      lbImg.src = still;
+      lbImg.alt = cur.title + ' — photo ' + (idx + 1);
+    }
     lbTitle.textContent = cur.title;
     lbCount.textContent = (idx + 1) + ' of ' + cur.photos + (cur.role ? ' · ' + cur.role : '');
     [].forEach.call(lbFilm.children, function(el, i){ el.classList.toggle('on', i === idx) });
@@ -773,7 +758,7 @@ body.lb-open{overflow:hidden}
   var closeLb = function(){
     lb.classList.remove('open');
     document.body.classList.remove('lb-open');
-    cur = null; lbImg.src = '';
+    cur = null; lbImg.src = ''; stopVid();
   };
   var step = function(d){
     if(!cur) return;
@@ -794,7 +779,11 @@ body.lb-open{overflow:hidden}
   /* swipe */
   (function(){
     var x0 = null;
-    lb.addEventListener('touchstart', function(e){ x0 = e.changedTouches[0].clientX }, {passive:true});
+    lb.addEventListener('touchstart', function(e){
+      var p = e.changedTouches[0];
+      /* dragging the video's own scrub bar must not change slide */
+      x0 = (e.target === lbVid && p.clientY > lbVid.getBoundingClientRect().bottom - 64) ? null : p.clientX;
+    }, {passive:true});
     lb.addEventListener('touchend', function(e){
       if(x0 === null) return;
       var dx = e.changedTouches[0].clientX - x0;
@@ -822,8 +811,9 @@ body.lb-open{overflow:hidden}
         tiles += '<button class="shot' + (isLast ? ' shot--more' : '') + '"' +
                  (isLast ? ' data-more="+' + extra + '"' : '') +
                  ' data-ev="' + ev.slug + '" data-i="' + i + '"' +
-                 ' aria-label="Open photo ' + (i+1) + ' of ' + esc(ev.title) + '">' +
+                 ' aria-label="Open ' + (isVid(ev, i) ? 'video ' : 'photo ') + (i+1) + ' of ' + esc(ev.title) + '">' +
                  '<img loading="lazy" decoding="async" src="' + photoSrc(ev, i, true) + '" alt="">' +
+                 (isVid(ev, i) ? '<span class="shot__play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>' : '') +
                  '</button>';
       }
       var where = [ev.venue, ev.city].filter(Boolean);
