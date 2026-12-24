@@ -19,19 +19,23 @@
     if(/Mac/i.test(p) || /Macintosh/i.test(ua)) return 'mac';
     return 'other';
   })();
+  /* Macs with an Intel chip: only some browsers can tell, so there is a link to switch as well. */
+  var intelMac = false;
+  if(device === 'mac' && navigator.userAgentData && navigator.userAgentData.getHighEntropyValues)
+    navigator.userAgentData.getHighEntropyValues(['architecture']).then(function(v){ intelMac = v.architecture === 'x86'; if(app && kind === 'mac') choose('mac', intelMac) }).catch(function(){});
 
   /* ---- the page ---- */
   var list = (typeof SOFTWARES !== 'undefined') ? SOFTWARES : [];
   var kinds = function(app){ return ['mac', 'windows'].filter(function(k){ return app.get[k] }) };
   $('apps').innerHTML = list.map(function(a){
-    return '<article class="app" id="' + esc(a.slug) + '">' +
+    return '<article class="app' + (a.tint ? ' app--' + esc(a.tint) : '') + '" id="' + esc(a.slug) + '">' +
       '<div class="app__copy">' +
         '<img class="app__logo" src="' + ROOT + esc(a.logo) + '" alt="" width="104" height="104">' +
         '<h2 class="app__name">' + esc(a.name) + '</h2>' +
         '<p class="app__short">' + esc(a.short) + '</p>' +
         '<div class="app__go">' +
           '<button class="btn btn--get" data-get="' + esc(a.slug) + '" aria-haspopup="dialog">Download free ' + ARROW + '</button>' +
-          '<span class="app__on">' + kinds(a).map(function(k){ return NAMES[k] }).join(' and ') + ', ' + a.trialDays + '-day trial</span>' +
+          '<span class="app__on">' + kinds(a).map(function(k){ return NAMES[k] }).join(' and ') + (a.trialDays ? ', ' + a.trialDays + '-day trial' : '') + '</span>' +
         '</div>' +
       '</div>' +
       '<div class="app__shot"><img src="' + ROOT + esc(a.poster) + '" alt="' + esc(a.name) + ' on screen" width="1440" height="900"></div>' +
@@ -50,9 +54,13 @@
   var play = function(){ var p = video.play(); if(p && p.catch) p.catch(showPause) };
   pause.addEventListener('click', function(){ video.paused ? play() : video.pause() });
 
-  var choose = function(k){
+  var choose = function(k, intel){
     kind = k;
-    var g = app.get[k], ks = kinds(app);
+    var g = app.get[k], ks = kinds(app), other = k === 'mac' && g.intel;
+    if(other && intel) g = { url: g.intel.url, size: g.intel.size, needs: g.intel.needs, has: g.has, first: g.first };
+    $('dlChip').hidden = !other;
+    if(other) $('dlChip').innerHTML = intel ? 'Newer Mac with an M chip? <button type="button" class="txt" data-intel="">Get the Apple silicon version</button>' :
+      'Older Mac with an Intel chip? <button type="button" class="txt" data-intel="1">Get the Intel version</button>';
     [].forEach.call($('dlSeg').querySelectorAll('.seg__b'), function(b){
       var on = b.dataset.k === k; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1;
     });
@@ -63,8 +71,8 @@
       device === k ? 'Picked for you: this looks like a ' + (k === 'mac' ? 'Mac.' : 'Windows PC.') :
       'This one is for a ' + (k === 'mac' ? 'Mac' : 'Windows PC') + ', not the computer you are on.';
     $('dlGo').href = g.url;
-    $('dlGoText').textContent = 'Download ' + app.trialDays + '-day trial for ' + NAMES[k];
-    $('dlFacts').textContent = 'Version ' + app.version + ', ' + g.size + '. Needs ' + g.needs + ', with Resolume Arena.';
+    $('dlGoText').textContent = 'Download ' + (app.trialDays ? app.trialDays + '-day trial' : 'free') + ' for ' + (other && intel ? 'Intel Mac' : NAMES[k]);
+    $('dlFacts').textContent = 'Version ' + app.version + ', ' + g.size + '. Needs ' + g.needs + ', ' + app.works + '.';
     $('dlHas').innerHTML = g.has.map(function(x){ return '<li>' + esc(x) + '</li>' }).join('');
     $('dlFirst').textContent = g.first;
     $('dlDone').hidden = true;
@@ -75,13 +83,14 @@
     opener = from || null;
     $('dlLogo').src = ROOT + app.logo; $('dlName').textContent = app.name; $('dlKind').textContent = app.kind;
     $('dlLong').textContent = app.long; $('dlNote').textContent = app.videoNote || '';
-    $('dlAfterQ').textContent = 'After the ' + app.trialDays + ' days';
-    $('dlAfter').innerHTML = 'Your version works in full for ' + app.trialDays + ' days, counted from the first time you open it. To keep using it, copy the computer code shown in the app and <a class="txt" href="' + ROOT + '#contact">send it to me</a>. I will send you a key. Your saved work stays.';
+    $('dlAfterQ').parentNode.hidden = !app.trialDays;
+    if(app.trialDays) $('dlAfterQ').textContent = 'After the ' + app.trialDays + ' days';
+    if(app.trialDays) $('dlAfter').innerHTML = 'Your version works in full for ' + app.trialDays + ' days, counted from the first time you open it. To keep using it, copy the computer code shown in the app and <a class="txt" href="' + ROOT + '#contact">send it to me</a>. I will send you a key. Your saved work stays.';
     var ks = kinds(app);
     $('dlSeg').innerHTML = (ks.length > 1 ? '<i></i>' : '') + ks.map(function(k){
       return '<button type="button" class="seg__b" role="radio" data-k="' + k + '">' + ICONS[k] + NAMES[k] + '</button>' }).join('');
     [].forEach.call(dl.querySelectorAll('details'), function(d){ d.open = false });
-    choose(app.get[device] ? device : ks[0]);
+    choose(app.get[device] ? device : ks[0], intelMac);
     video.poster = ROOT + app.poster; video.src = ROOT + app.video;
     dl.classList.add('open'); document.body.classList.add('locked'); dl.scrollTop = 0;
     if(calm) showPause(); else play();
@@ -113,14 +122,18 @@
     if(e.shiftKey && document.activeElement === f[0]){ e.preventDefault(); f[f.length - 1].focus() }
     else if(!e.shiftKey && document.activeElement === f[f.length - 1]){ e.preventDefault(); f[0].focus() }
   });
-  $('dlSeg').addEventListener('click', function(e){ var b = e.target.closest('.seg__b'); if(b) choose(b.dataset.k) });
+  $('dlSeg').addEventListener('click', function(e){ var b = e.target.closest('.seg__b'); if(b) choose(b.dataset.k, intelMac) });
   $('dlSeg').addEventListener('keydown', function(e){
     if(!/^Arrow/.test(e.key)) return;
-    var ks = kinds(app), next = ks[(ks.indexOf(kind) + 1) % ks.length]; e.preventDefault(); choose(next);
+    var ks = kinds(app), next = ks[(ks.indexOf(kind) + 1) % ks.length]; e.preventDefault(); choose(next, intelMac);
     $('dlSeg').querySelector('[data-k="' + next + '"]').focus();
   });
+  $('dlChip').addEventListener('click', function(e){
+    var b = e.target.closest('[data-intel]'); if(!b) return;
+    choose('mac', !!b.dataset.intel); $('dlChip').querySelector('button').focus();
+  });
   $('dlGo').addEventListener('click', function(){
-    $('dlDone').innerHTML = '<b>Your download is starting.</b>Close Arena and open the installer. When it is done, open ' + esc(app.name) + ' first, then Arena. ' + esc(app.get[kind].first);
+    $('dlDone').innerHTML = '<b>Your download is starting.</b>' + esc(app.get[kind].after || app.after) + ' ' + esc(app.get[kind].first);
     $('dlDone').hidden = false;
   });
   if(fromHash()) open(fromHash());
