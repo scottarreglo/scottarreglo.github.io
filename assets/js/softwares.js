@@ -74,7 +74,8 @@
     $('dlGoText').textContent = 'Download ' + (app.trialDays ? app.trialDays + '-day trial' : 'free') + ' for ' + (other && intel ? 'Intel Mac' : NAMES[k]);
     $('dlFacts').textContent = 'Version ' + app.version + ', ' + g.size + '. Needs ' + g.needs + ', ' + app.works + '.';
     $('dlHas').innerHTML = g.has.map(function(x){ return '<li>' + esc(x) + '</li>' }).join('');
-    $('dlFirst').textContent = g.first;
+    var afterTxt = app.get[kind].after || app.after || '';
+    $('dlFirst').textContent = (afterTxt ? afterTxt + ' ' : '') + g.first;
     $('dlDone').hidden = true;
   };
 
@@ -134,7 +135,9 @@
     choose('mac', !!b.dataset.intel); $('dlChip').querySelector('button').focus();
   });
   $('dlGo').addEventListener('click', function(){
-    $('dlDone').innerHTML = '<b>Your download is starting.</b>' + esc(app.get[kind].after || app.after) + ' ' + esc(app.get[kind].first);
+    $('dlDone').innerHTML = '<b>Your download is starting.</b> Thanks! If these apps help you, you can buy the devs a coffee ☕'
+      + '<img class="done__qr" src="' + ROOT + 'assets/softwares/tip-gcash.png" alt="GCash InstaPay QR code to tip the developer">'
+      + '<span class="done__cap">Open GCash, scan the code, send any amount · fees may apply</span>';
     $('dlDone').hidden = false;
   });
   if(fromHash()) open(fromHash());
