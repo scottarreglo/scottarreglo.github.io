@@ -127,6 +127,7 @@ ul{list-style:none}
 .more summary::after{content:"+";color:var(--accent);font-size:1.15rem;line-height:1}
 .more details[open] summary::after{content:"–"}
 .more p{color:var(--muted);font-size:.88rem;padding-bottom:.95rem}
+.terms{color:var(--muted);font-size:.8rem;margin-top:-.35rem}
 .txt{color:#fff;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px}
 .done{background:rgba(255,107,26,.1);border:1px solid rgba(255,107,26,.34);border-radius:16px;padding:.95rem 1.1rem;font-size:.9rem;color:rgba(255,255,255,.9);animation:fade .4s}
 .done b{display:block;font-family:var(--display);font-weight:600;margin-bottom:.2rem}

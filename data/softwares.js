@@ -8,6 +8,7 @@
    what that version includes, `first` helps on first opening.
    `trialDays` — leave it out for an app that is simply free.
    `intel` — a second Mac installer, when Intel Macs need their own.
+   `terms` — what people may and may not do with it.
    `tint` — the colour of the card: leave out for orange, or "green".
    ============================================================ */
 
@@ -57,14 +58,15 @@ const SOFTWARES = [
     long: "Patchbay finds your console on the network and shows every input and output as one grid of sources and destinations. Patch one channel or eight at a time, rename channels, and save the whole patch for the next show. No console nearby? Open the demo and try it.",
     videoNote: "Shown with the built-in demo console. Try it on spare outputs first: changes reach the console right away.",
     works: "and an M32 or X32 on the same network",
-    version: "0.4.3",
+    terms: "Free to use, at paid shows too. © 2026 Scott Arreglo, all rights reserved: please don't copy, change or resell it. To share it, send this page.",
+    version: "0.4.4",
     get: {
       mac: {
-        url: RELEASES + "patchbay-0.4.3/Patchbay-0.4.3-Mac-Apple-Silicon.dmg",
+        url: RELEASES + "patchbay-0.4.4/Patchbay-0.4.4-Mac-Apple-Silicon.dmg",
         size: "122 MB",
         needs: "macOS 13 or later, Apple silicon",
         intel: {
-          url: RELEASES + "patchbay-0.4.3/Patchbay-0.4.3-Mac-Intel.dmg",
+          url: RELEASES + "patchbay-0.4.4/Patchbay-0.4.4-Mac-Intel.dmg",
           size: "129 MB",
           needs: "macOS 13 or later, Intel"
         },
@@ -73,7 +75,7 @@ const SOFTWARES = [
         first: "Your Mac may say it can't check the app. Open System Settings, then Privacy & Security, scroll down and choose Open Anyway. If it asks to find devices on your local network, choose Allow so it can reach the console."
       },
       windows: {
-        url: RELEASES + "patchbay-0.4.3/Patchbay-0.4.3-Windows-Setup.exe",
+        url: RELEASES + "patchbay-0.4.4/Patchbay-0.4.4-Windows-Setup.exe",
         size: "122 MB",
         needs: "64-bit Windows 10 or 11",
         has: ["Inputs, outputs and user routing in one grid", "Your console's channel names, editable", "One key to switch from Waves to direct inputs", "Save, preview and share patches"],

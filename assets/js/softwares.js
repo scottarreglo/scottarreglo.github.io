@@ -83,6 +83,7 @@
     opener = from || null;
     $('dlLogo').src = ROOT + app.logo; $('dlName').textContent = app.name; $('dlKind').textContent = app.kind;
     $('dlLong').textContent = app.long; $('dlNote').textContent = app.videoNote || '';
+    $('dlTerms').textContent = app.terms || ''; $('dlTerms').hidden = !app.terms;
     $('dlAfterQ').parentNode.hidden = !app.trialDays;
     if(app.trialDays) $('dlAfterQ').textContent = 'After the ' + app.trialDays + ' days';
     if(app.trialDays) $('dlAfter').innerHTML = 'Your version works in full for ' + app.trialDays + ' days, counted from the first time you open it. To keep using it, copy the computer code shown in the app and <a class="txt" href="' + ROOT + '#contact">send it to me</a>. I will send you a key. Your saved work stays.';
